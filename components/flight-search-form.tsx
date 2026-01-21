@@ -1,11 +1,10 @@
 "use client";
 
+import { DatePicker } from "@/components/date-picker";
 import { LocationInput } from "@/components/location-input";
 import { PassengerSelector } from "@/components/passenger-selector";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -13,14 +12,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  ArrowLeftRightIcon,
-  Calendar03Icon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowLeftRightIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Label } from "./ui/label";
 
 interface SearchFormData {
   origin: string;
@@ -100,7 +96,7 @@ export function FlightSearchForm() {
   };
 
   return (
-    <Card className="max-w-5xl mx-auto p-6 shadow-xl">
+    <Card className="mx-auto p-6 shadow-xl">
       <form onSubmit={handleSubmit}>
         {/* Trip Type Selector */}
         <div className="flex gap-2 mb-6">
@@ -128,9 +124,9 @@ export function FlightSearchForm() {
           </Button>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Origin & Destination Row */}
-          <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-4 items-end">
+          <div className="flex flex-col sm:flex-row gap-4">
             <LocationInput
               id="origin"
               label="From"
@@ -146,21 +142,19 @@ export function FlightSearchForm() {
             />
 
             {/* Swap Button */}
-            <div className="hidden md:block pb-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="h-12 w-12 rounded-full border-2"
-                onClick={handleSwapLocations}
-              >
-                <HugeiconsIcon
-                  icon={ArrowLeftRightIcon}
-                  strokeWidth={2}
-                  className="h-5 w-5"
-                />
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-12 w-12 md:h-14 md:w-14 rounded-full border-2 shrink-0 self-center sm:self-end"
+              onClick={handleSwapLocations}
+            >
+              <HugeiconsIcon
+                icon={ArrowLeftRightIcon}
+                strokeWidth={2}
+                className="h-4 w-4 sm:h-5 sm:w-5"
+              />
+            </Button>
 
             <LocationInput
               id="destination"
@@ -180,63 +174,31 @@ export function FlightSearchForm() {
           {/* Dates & Passengers Row */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Departure Date */}
-            <div className="space-y-2">
-              <Label htmlFor="departure" className="text-sm font-medium">
-                Departure
-              </Label>
-              <div className="relative">
-                <HugeiconsIcon
-                  icon={Calendar03Icon}
-                  strokeWidth={2}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none z-10"
-                />
-                <Input
-                  id="departure"
-                  type="date"
-                  className="h-12 pl-10"
-                  value={formData.departureDate}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      departureDate: e.target.value,
-                    }))
-                  }
-                  min={new Date().toISOString().split("T")[0]}
-                  required
-                />
-              </div>
-            </div>
+            <DatePicker
+              id="departure"
+              label="Departure"
+              value={formData.departureDate}
+              onChange={(value) =>
+                setFormData((prev) => ({ ...prev, departureDate: value }))
+              }
+              minDate={new Date()}
+            />
 
             {/* Return Date */}
             {formData.tripType === "round-trip" && (
-              <div className="space-y-2">
-                <Label htmlFor="return" className="text-sm font-medium">
-                  Return
-                </Label>
-                <div className="relative">
-                  <HugeiconsIcon
-                    icon={Calendar03Icon}
-                    strokeWidth={2}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none z-10"
-                  />
-                  <Input
-                    id="return"
-                    type="date"
-                    className="h-12 pl-10"
-                    value={formData.returnDate}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        returnDate: e.target.value,
-                      }))
-                    }
-                    min={
-                      formData.departureDate ||
-                      new Date().toISOString().split("T")[0]
-                    }
-                  />
-                </div>
-              </div>
+              <DatePicker
+                id="return"
+                label="Return"
+                value={formData.returnDate}
+                onChange={(value) =>
+                  setFormData((prev) => ({ ...prev, returnDate: value }))
+                }
+                minDate={
+                  formData.departureDate
+                    ? new Date(formData.departureDate)
+                    : new Date()
+                }
+              />
             )}
 
             {/* Passengers & Class */}

@@ -31,6 +31,11 @@ export function LocationInput({
   const { data, isLoading } = useLocationSearch(query, query.length >= 2);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
+  // Sync external value changes (e.g., from swap button)
+  useEffect(() => {
+    setQuery(value);
+  }, [value]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -58,7 +63,7 @@ export function LocationInput({
   };
 
   return (
-    <div ref={wrapperRef} className={`space-y-2 ${className}`}>
+    <div ref={wrapperRef} className={`space-y-2 min-w-0 ${className} flex-1`}>
       <Label htmlFor={id} className="text-sm font-medium">
         {label}
       </Label>
@@ -66,12 +71,12 @@ export function LocationInput({
         <HugeiconsIcon
           icon={Location01Icon}
           strokeWidth={2}
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none z-10"
+          className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-muted-foreground pointer-events-none z-10"
         />
         <Input
           id={id}
           placeholder={placeholder}
-          className="h-14 text-lg pl-10"
+          className="h-12 md:h-14 text-base md:text-lg pl-8 md:pl-10"
           value={query}
           onChange={handleInputChange}
           onFocus={() => query.length >= 2 && setShowResults(true)}

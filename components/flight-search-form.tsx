@@ -95,8 +95,8 @@ export function FlightSearchForm() {
       params.append("infants", formData.passengers.infants.toString());
     }
 
-    // Navigate to results page
-    router.push(`/results?${params.toString()}`);
+    // Update URL params on same page
+    router.push(`/?${params.toString()}`, { scroll: false });
   };
 
   return (

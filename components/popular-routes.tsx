@@ -53,7 +53,7 @@ export function PopularRoutes() {
       travelClass: "ECONOMY",
     });
 
-    router.push(`/results?${params.toString()}`);
+    router.push(`/?${params.toString()}`);
   };
 
   return (

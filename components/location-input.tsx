@@ -1,12 +1,13 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLocationSearch } from "@/hooks/use-flight-search";
 import { Location01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useRef, useState } from "react";
+import { Card } from "./ui/card";
+import { Skeleton } from "./ui/skeleton";
 
 interface LocationInputProps {
   id: string;
@@ -81,8 +82,16 @@ export function LocationInput({
         {showResults && query.length >= 2 && (
           <Card className="absolute top-full mt-2 w-full shadow-lg z-50 max-h-64 overflow-y-auto">
             {isLoading ? (
-              <div className="p-4 text-sm text-muted-foreground">
-                Searching...
+              <div className="py-2 space-y-1">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="px-4 py-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="h-5 w-32" />
+                      <Skeleton className="h-5 w-12" />
+                    </div>
+                    <Skeleton className="h-4 w-48" />
+                  </div>
+                ))}
               </div>
             ) : data?.data && data.data.length > 0 ? (
               <div className="py-2">
@@ -90,7 +99,7 @@ export function LocationInput({
                   <button
                     key={location.id}
                     type="button"
-                    className="w-full px-4 py-3 text-left hover:bg-muted transition-colors"
+                    className="w-full p-3 text-left hover:bg-muted transition-colors"
                     onClick={() =>
                       handleSelectLocation(location.name, location.iataCode)
                     }

@@ -242,11 +242,6 @@ export function FlightResults() {
                 </div>
               ))}
             </div>
-
-            {/* Action Button */}
-            <Button className="w-full" size="lg">
-              Select Flight - {flight.total_currency} {flight.total_amount}
-            </Button>
           </div>
         </Card>
       ))}

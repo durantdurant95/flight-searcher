@@ -44,7 +44,8 @@ export function DatePicker({
   }, []);
 
   // Derive selectedDate from value prop
-  const selectedDate = value ? new Date(value) : undefined;
+  // Parse as local date to avoid timezone issues
+  const selectedDate = value ? new Date(value + "T00:00:00") : undefined;
 
   const handleSelect = (date: Date | undefined) => {
     if (date) {

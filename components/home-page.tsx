@@ -1,6 +1,7 @@
 "use client";
 
 import { Features } from "@/components/features";
+import { FlightCharts } from "@/components/flight-charts";
 import { FlightResults } from "@/components/flight-results";
 import { FlightSearchForm } from "@/components/flight-search-form";
 import { Header } from "@/components/header";
@@ -35,7 +36,8 @@ function HomeContent() {
 
       {/* Results Section - Only show when search params exist */}
       {hasSearchParams && (
-        <section className="container mx-auto px-4 pb-8">
+        <section className="container mx-auto px-4 space-y-4 pb-8">
+          <FlightCharts />
           <FlightResults />
         </section>
       )}

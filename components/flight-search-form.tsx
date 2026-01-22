@@ -42,17 +42,46 @@ export function FlightSearchForm() {
     () => !!searchParams.get("originLocationCode"),
     [searchParams],
   );
-  const [formData, setFormData] = useState<SearchFormData>({
-    origin: "",
-    originCode: "",
-    destination: "",
-    destinationCode: "",
-    departureDate: "",
-    returnDate: "",
-    passengers: { adults: 1, children: 0, infants: 0 },
-    travelClass: "ECONOMY",
-    tripType: "round-trip",
-  });
+
+  // Initialize form data from URL params
+  const initialFormData = useMemo((): SearchFormData => {
+    const originCode = searchParams.get("originLocationCode");
+    const destinationCode = searchParams.get("destinationLocationCode");
+    const departureDate = searchParams.get("departureDate");
+    const returnDate = searchParams.get("returnDate");
+    const adults = parseInt(searchParams.get("adults") || "1");
+    const children = parseInt(searchParams.get("children") || "0");
+    const infants = parseInt(searchParams.get("infants") || "0");
+    const travelClass = searchParams.get("travelClass") || "ECONOMY";
+
+    if (originCode || destinationCode || departureDate) {
+      return {
+        origin: originCode || "",
+        originCode: originCode || "",
+        destination: destinationCode || "",
+        destinationCode: destinationCode || "",
+        departureDate: departureDate || "",
+        returnDate: returnDate || "",
+        passengers: { adults, children, infants },
+        travelClass,
+        tripType: returnDate ? "round-trip" : "one-way",
+      };
+    }
+
+    return {
+      origin: "",
+      originCode: "",
+      destination: "",
+      destinationCode: "",
+      departureDate: "",
+      returnDate: "",
+      passengers: { adults: 1, children: 0, infants: 0 },
+      travelClass: "ECONOMY",
+      tripType: "round-trip",
+    };
+  }, [searchParams]);
+
+  const [formData, setFormData] = useState<SearchFormData>(initialFormData);
 
   const updateSearchParams = useCallback(() => {
     const params = new URLSearchParams({

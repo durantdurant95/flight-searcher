@@ -86,10 +86,19 @@ export function FlightResults() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold">
-          {data.data.length} {data.data.length === 1 ? "Flight" : "Flights"}{" "}
-          Found
-        </h2>
+        <div>
+          <h2 className="text-2xl font-bold">
+            {data.meta?.total_count}{" "}
+            {data.meta?.total_count === 1 ? "Flight" : "Flights"} Found
+          </h2>
+          {data.meta?.total_count &&
+            data.meta.total_count > data.data.length && (
+              <p className="text-sm text-muted-foreground mt-1">
+                Showing top {data.data.length} of {data.meta.total_count}{" "}
+                available flights
+              </p>
+            )}
+        </div>
       </div>
 
       {data.data.map((flight) => (

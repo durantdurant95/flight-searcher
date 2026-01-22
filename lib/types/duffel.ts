@@ -220,6 +220,8 @@ export interface FlightOffersResponse {
   data: Offer[];
   meta?: {
     request_id?: string;
+    total_count?: number;
+    returned_count?: number;
   };
 }
 

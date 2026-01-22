@@ -128,11 +128,19 @@ export async function GET(request: NextRequest) {
       data.data.offers?.length || 0,
     );
 
+    // Limit results to first 15 offers for performance
+    const offers = data.data.offers || [];
+    const limitedOffers = offers.slice(0, 15);
+
+    console.log(`Returning ${limitedOffers.length} of ${offers.length} offers`);
+
     // Return offers in a format compatible with the frontend
     return NextResponse.json({
-      data: data.data.offers || [],
+      data: limitedOffers,
       meta: {
         request_id: data.data.id,
+        total_count: offers.length,
+        returned_count: limitedOffers.length,
       },
     });
   } catch (error) {

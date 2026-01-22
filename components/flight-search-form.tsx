@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/select";
 import { ArrowLeftRightIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Label } from "./ui/label";
 
 interface SearchFormData {
@@ -36,6 +36,12 @@ interface SearchFormData {
 
 export function FlightSearchForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Derive hasSearched directly from searchParams instead of using state
+  const hasSearched = useMemo(
+    () => !!searchParams.get("originLocationCode"),
+    [searchParams],
+  );
   const [formData, setFormData] = useState<SearchFormData>({
     origin: "",
     originCode: "",
@@ -47,6 +53,68 @@ export function FlightSearchForm() {
     travelClass: "ECONOMY",
     tripType: "round-trip",
   });
+
+  const updateSearchParams = useCallback(() => {
+    const params = new URLSearchParams({
+      originLocationCode: formData.originCode,
+      destinationLocationCode: formData.destinationCode,
+      departureDate: formData.departureDate,
+      adults: formData.passengers.adults.toString(),
+      travelClass: formData.travelClass,
+    });
+
+    if (formData.tripType === "round-trip" && formData.returnDate) {
+      params.append("returnDate", formData.returnDate);
+    }
+
+    if (formData.passengers.children > 0) {
+      params.append("children", formData.passengers.children.toString());
+    }
+
+    if (formData.passengers.infants > 0) {
+      params.append("infants", formData.passengers.infants.toString());
+    }
+
+    router.push(`/?${params.toString()}`, { scroll: false });
+  }, [
+    formData.originCode,
+    formData.destinationCode,
+    formData.departureDate,
+    formData.returnDate,
+    formData.passengers,
+    formData.travelClass,
+    formData.tripType,
+    router,
+  ]);
+
+  // Auto-update URL when form data changes (after initial search)
+  useEffect(() => {
+    if (!hasSearched) return;
+
+    if (
+      !formData.originCode ||
+      !formData.destinationCode ||
+      !formData.departureDate
+    ) {
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      updateSearchParams();
+    }, 300); // Debounce for 300ms
+
+    return () => clearTimeout(timeoutId);
+  }, [
+    formData.originCode,
+    formData.destinationCode,
+    formData.departureDate,
+    formData.returnDate,
+    formData.passengers,
+    formData.travelClass,
+    formData.tripType,
+    hasSearched,
+    updateSearchParams,
+  ]);
 
   const handleSwapLocations = () => {
     setFormData((prev) => ({
@@ -70,29 +138,7 @@ export function FlightSearchForm() {
       return;
     }
 
-    // Build search params
-    const params = new URLSearchParams({
-      originLocationCode: formData.originCode,
-      destinationLocationCode: formData.destinationCode,
-      departureDate: formData.departureDate,
-      adults: formData.passengers.adults.toString(),
-      travelClass: formData.travelClass,
-    });
-
-    if (formData.tripType === "round-trip" && formData.returnDate) {
-      params.append("returnDate", formData.returnDate);
-    }
-
-    if (formData.passengers.children > 0) {
-      params.append("children", formData.passengers.children.toString());
-    }
-
-    if (formData.passengers.infants > 0) {
-      params.append("infants", formData.passengers.infants.toString());
-    }
-
-    // Update URL params on same page
-    router.push(`/?${params.toString()}`, { scroll: false });
+    updateSearchParams();
   };
 
   return (
@@ -236,19 +282,21 @@ export function FlightSearchForm() {
             </div>
           </div>
 
-          {/* Search Button */}
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full h-14 text-lg font-semibold"
-          >
-            <HugeiconsIcon
-              icon={Search01Icon}
-              strokeWidth={2}
-              className="mr-2 h-5 w-5"
-            />
-            Search Flights
-          </Button>
+          {/* Search Button - Only show before first search */}
+          {!hasSearched && (
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full h-14 text-lg font-semibold"
+            >
+              <HugeiconsIcon
+                icon={Search01Icon}
+                strokeWidth={2}
+                className="mr-2 h-5 w-5"
+              />
+              Search Flights
+            </Button>
+          )}
         </div>
       </form>
     </Card>

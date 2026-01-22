@@ -38,12 +38,20 @@ export interface PlacesResponse {
 }
 
 // Flight search types
-export interface Passenger {
-  type: "adult" | "child" | "infant_without_seat";
-  age?: number;
-  given_name?: string;
-  family_name?: string;
-}
+// Duffel passengers use EITHER type (for adults) OR age (for children/infants)
+export type Passenger =
+  | {
+      type: "adult" | "infant_without_seat";
+      age?: never;
+      given_name?: string;
+      family_name?: string;
+    }
+  | {
+      type?: never;
+      age: number;
+      given_name?: string;
+      family_name?: string;
+    };
 
 export interface Slice {
   origin: string;

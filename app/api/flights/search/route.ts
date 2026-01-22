@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Build passengers array
+    // Note: Duffel uses either 'type' OR 'age', not both
     const passengers: Passenger[] = [];
     for (let i = 0; i < adults; i++) {
       passengers.push({ type: "adult" });
@@ -55,12 +56,22 @@ export async function GET(request: NextRequest) {
 
     const children = parseInt(searchParams.get("children") || "0");
     for (let i = 0; i < children; i++) {
-      passengers.push({ type: "child", age: 8 }); // Default age 8 for children
+      // Children: only send age (2-11 years), not type
+      passengers.push({ age: 8 });
     }
 
     const infants = parseInt(searchParams.get("infants") || "0");
     for (let i = 0; i < infants; i++) {
-      passengers.push({ type: "infant_without_seat" });
+      // Infants: only send age (under 2 years), not type
+      passengers.push({ age: 1 });
+    }
+
+    // Validate: Duffel requires at least one adult
+    if (adults < 1) {
+      return NextResponse.json(
+        { error: "At least one adult passenger is required" },
+        { status: 400 },
+      );
     }
 
     // Build slices array
@@ -101,7 +112,10 @@ export async function GET(request: NextRequest) {
       requestBody.cabin_class = classMap[travelClass] || "economy";
     }
 
-    console.log("Requesting flights with Duffel:", requestBody);
+    console.log(
+      "Requesting flights with Duffel:",
+      JSON.stringify(requestBody, null, 2),
+    );
 
     // Create offer request with Duffel API
     const data = await duffelRequest<OfferRequest>("/air/offer_requests", {
@@ -109,9 +123,14 @@ export async function GET(request: NextRequest) {
       body: JSON.stringify({ data: requestBody }),
     });
 
+    console.log(
+      "Duffel response received, offers count:",
+      data.data.offers?.length || 0,
+    );
+
     // Return offers in a format compatible with the frontend
     return NextResponse.json({
-      data: data.data.offers,
+      data: data.data.offers || [],
       meta: {
         request_id: data.data.id,
       },
@@ -123,9 +142,27 @@ export async function GET(request: NextRequest) {
     const errorStack = error instanceof Error ? error.stack : undefined;
     console.error("Error details:", { errorMessage, errorStack });
 
+    // Try to parse Duffel API error
+    let duffelError = null;
+    if (errorMessage.includes("Duffel API error")) {
+      try {
+        const match = errorMessage.match(/Duffel API error: \d+ - (.+)/);
+        if (match) {
+          duffelError = JSON.parse(match[1]);
+          console.error(
+            "Duffel API error details:",
+            JSON.stringify(duffelError, null, 2),
+          );
+        }
+      } catch (e) {
+        // Ignore parse errors
+      }
+    }
+
     return NextResponse.json(
       {
         error: errorMessage,
+        duffelError,
         details:
           process.env.NODE_ENV === "development" ? errorStack : undefined,
       },

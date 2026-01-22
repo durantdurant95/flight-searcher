@@ -220,10 +220,10 @@ export function FlightSearchForm() {
                     setFormData((prev) => ({ ...prev, travelClass: value }))
                   }
                 >
-                  <SelectTrigger className="h-10">
+                  <SelectTrigger className="w-full" size="lg">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="-mt-1">
                     <SelectItem value="ECONOMY">Economy</SelectItem>
                     <SelectItem value="PREMIUM_ECONOMY">
                       Premium Economy

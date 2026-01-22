@@ -1,7 +1,7 @@
 "use client";
 
+import { ChartSkeleton } from "@/components/skeletons";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useFlightSearch } from "@/hooks/use-flight-search";
 import {
   CartesianGrid,
@@ -18,11 +18,7 @@ export function DurationPriceChart() {
   const { data, isLoading } = useFlightSearch();
 
   if (isLoading) {
-    return (
-      <Card className="p-6">
-        <Skeleton className="h-75 w-full" />
-      </Card>
-    );
+    return <ChartSkeleton />;
   }
 
   if (!data || data.data.length === 0) {

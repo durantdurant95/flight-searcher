@@ -1,9 +1,9 @@
 "use client";
 
+import { FlightResultsSkeleton } from "@/components/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useFlightSearch } from "@/hooks/use-flight-search";
 import {
   Airplane01Icon,
@@ -17,25 +17,7 @@ export function FlightResults() {
   const { data, isLoading, error } = useFlightSearch();
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        {[1, 2, 3, 4].map((i) => (
-          <Card key={i} className="p-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-2 flex-1">
-                  <Skeleton className="h-6 w-32" />
-                  <Skeleton className="h-4 w-48" />
-                </div>
-                <Skeleton className="h-10 w-32" />
-              </div>
-              <Skeleton className="h-24 w-full" />
-            </div>
-          </Card>
-        ))}
-      </div>
-    );
+    return <FlightResultsSkeleton />;
   }
 
   if (error) {

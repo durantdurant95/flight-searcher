@@ -5,6 +5,7 @@ import { FlightCharts } from "@/components/flight-charts";
 import { FlightResults } from "@/components/flight-results";
 import { FlightSearchForm } from "@/components/flight-search-form";
 import { Header } from "@/components/header";
+import { PageSkeleton } from "@/components/skeletons";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -49,7 +50,14 @@ function HomeContent() {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-linear-to-b from-background via-background to-muted/20">
+          <Header />
+          <PageSkeleton />
+        </div>
+      }
+    >
       <HomeContent />
     </Suspense>
   );

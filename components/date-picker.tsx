@@ -60,7 +60,7 @@ export function DatePicker({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label htmlFor={id} className="text-sm font-medium ml-5">
         {label}
       </Label>
       <div ref={wrapperRef} className="relative">

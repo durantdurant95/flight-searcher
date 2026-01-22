@@ -62,7 +62,7 @@ export function FlightFilters({
   return (
     <div className="space-y-4">
       {/* Sort and Filter Toggle Bar */}
-      <div className="flex flex-wrap gap-3 items-center">
+      <div className="flex flex-wrap gap-3 items-center mx-4">
         {/* Sort By */}
         <div className="flex items-center gap-2">
           <Label className="text-sm font-medium">Sort by:</Label>
@@ -125,7 +125,7 @@ export function FlightFilters({
         <Card className="p-4 space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold">Filter Results</h3>
-            <Button variant="ghost" size="sm" onClick={handleReset}>
+            <Button variant="outline" size="sm" onClick={handleReset}>
               Reset All
             </Button>
           </div>

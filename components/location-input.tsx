@@ -64,7 +64,7 @@ export function LocationInput({
 
   return (
     <div ref={wrapperRef} className={`space-y-2 min-w-0 ${className} flex-1`}>
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label htmlFor={id} className="text-sm font-medium ml-5">
         {label}
       </Label>
       <div className="relative">

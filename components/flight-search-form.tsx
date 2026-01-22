@@ -280,7 +280,9 @@ export function FlightSearchForm() {
             <div
               className={`space-y-2 ${formData.tripType === "one-way" ? "md:col-span-2" : ""}`}
             >
-              <Label className="text-sm font-medium">Travelers & Class</Label>
+              <Label className="text-sm font-medium ml-5">
+                Travelers & Class
+              </Label>
               <div className="grid grid-cols-2 gap-2">
                 <PassengerSelector
                   value={formData.passengers}

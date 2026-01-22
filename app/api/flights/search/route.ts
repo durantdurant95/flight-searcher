@@ -156,6 +156,7 @@ export async function GET(request: NextRequest) {
         }
       } catch (e) {
         // Ignore parse errors
+        console.error("Failed to parse Duffel API error details:", e);
       }
     }
 

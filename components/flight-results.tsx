@@ -87,7 +87,8 @@ export function FlightResults() {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-2xl font-bold">
-          {data.meta.count} {data.meta.count === 1 ? "Flight" : "Flights"} Found
+          {data.data.length} {data.data.length === 1 ? "Flight" : "Flights"}{" "}
+          Found
         </h2>
       </div>
 
@@ -99,30 +100,28 @@ export function FlightResults() {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="font-semibold text-lg">
-                    {flight.validatingAirlineCodes.join(", ")}
+                    {flight.owner.name}
                   </div>
-                  {flight.itineraries.length === 1 && (
+                  {flight.slices.length === 1 && (
                     <Badge variant="secondary">One Way</Badge>
-                  )}
-                  {flight.numberOfBookableSeats <= 5 && (
-                    <Badge variant="destructive">
-                      Only {flight.numberOfBookableSeats} seats left
-                    </Badge>
                   )}
                 </div>
               </div>
               <div className="text-right">
                 <div className="text-3xl font-bold text-primary">
-                  {flight.price.currency} {flight.price.total}
+                  {flight.total_currency} {flight.total_amount}
                 </div>
-                <div className="text-xs text-muted-foreground">per person</div>
+                <div className="text-xs text-muted-foreground">total</div>
               </div>
             </div>
 
             {/* Itinerary Details */}
             <div className="space-y-4">
-              {flight.itineraries.map((itinerary, idx) => (
-                <div key={idx} className="border rounded-lg p-4 bg-muted/30">
+              {flight.slices.map((slice, idx) => (
+                <div
+                  key={slice.id}
+                  className="border rounded-lg p-4 bg-muted/30"
+                >
                   <div className="flex items-center justify-between mb-3">
                     <div className="font-medium">
                       {idx === 0 ? "✈️ Outbound" : "🔄 Return"}
@@ -134,15 +133,15 @@ export function FlightResults() {
                           strokeWidth={2}
                           className="h-4 w-4"
                         />
-                        {itinerary.duration
+                        {slice.duration
                           .replace("PT", "")
                           .replace("H", "h ")
                           .replace("M", "m")}
                       </div>
-                      {itinerary.segments.length > 1 && (
+                      {slice.segments.length > 1 && (
                         <Badge variant="outline">
-                          {itinerary.segments.length - 1}{" "}
-                          {itinerary.segments.length === 2 ? "stop" : "stops"}
+                          {slice.segments.length - 1}{" "}
+                          {slice.segments.length === 2 ? "stop" : "stops"}
                         </Badge>
                       )}
                     </div>
@@ -150,14 +149,14 @@ export function FlightResults() {
 
                   {/* Segments */}
                   <div className="space-y-3">
-                    {itinerary.segments.map((segment, segIdx) => (
+                    {slice.segments.map((segment, segIdx) => (
                       <div key={segment.id}>
                         <div className="flex items-center justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-3">
                               <div className="text-2xl font-bold">
                                 {new Date(
-                                  segment.departure.at,
+                                  segment.departing_at,
                                 ).toLocaleTimeString("en-US", {
                                   hour: "2-digit",
                                   minute: "2-digit",
@@ -165,11 +164,11 @@ export function FlightResults() {
                               </div>
                               <div>
                                 <div className="font-medium">
-                                  {segment.departure.iataCode}
+                                  {segment.origin.iata_code}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
                                   {new Date(
-                                    segment.departure.at,
+                                    segment.departing_at,
                                   ).toLocaleDateString("en-US", {
                                     month: "short",
                                     day: "numeric",
@@ -182,7 +181,8 @@ export function FlightResults() {
                           <div className="flex-1 flex items-center justify-center px-4">
                             <div className="text-center">
                               <div className="text-xs text-muted-foreground mb-1">
-                                {segment.carrierCode} {segment.number}
+                                {segment.marketing_carrier.iata_code}{" "}
+                                {segment.marketing_carrier_flight_number}
                               </div>
                               <div className="text-xs text-muted-foreground mt-1">
                                 {segment.duration
@@ -197,11 +197,11 @@ export function FlightResults() {
                             <div className="flex items-center justify-end gap-3">
                               <div>
                                 <div className="font-medium">
-                                  {segment.arrival.iataCode}
+                                  {segment.destination.iata_code}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
                                   {new Date(
-                                    segment.arrival.at,
+                                    segment.arriving_at,
                                   ).toLocaleDateString("en-US", {
                                     month: "short",
                                     day: "numeric",
@@ -210,7 +210,7 @@ export function FlightResults() {
                               </div>
                               <div className="text-2xl font-bold">
                                 {new Date(
-                                  segment.arrival.at,
+                                  segment.arriving_at,
                                 ).toLocaleTimeString("en-US", {
                                   hour: "2-digit",
                                   minute: "2-digit",
@@ -221,10 +221,10 @@ export function FlightResults() {
                         </div>
 
                         {/* Layover indicator */}
-                        {segIdx < itinerary.segments.length - 1 && (
+                        {segIdx < slice.segments.length - 1 && (
                           <div className="mt-3 pt-3 border-t border-dashed flex items-center justify-center gap-2 text-sm text-muted-foreground">
                             <HugeiconsIcon icon={ClockIcon} strokeWidth={2} />
-                            Layover in {segment.arrival.iataCode}
+                            Layover in {segment.destination.iata_code}
                           </div>
                         )}
                       </div>
@@ -236,7 +236,7 @@ export function FlightResults() {
 
             {/* Action Button */}
             <Button className="w-full" size="lg">
-              Select Flight - {flight.price.currency} {flight.price.total}
+              Select Flight - {flight.total_currency} {flight.total_amount}
             </Button>
           </div>
         </Card>

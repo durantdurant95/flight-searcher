@@ -37,8 +37,8 @@ This project is a technical assessment demonstrating the implementation of a pro
 - **UI Components:** shadcn/ui
 - **Styling:** Tailwind CSS
 - **Data Visualization:** Recharts
-- **API:** Amadeus Self-Service API (Test Environment)
-- **State Management:** React Hooks / Context API
+- **API:** Duffel API
+- **State Management:** React Query (TanStack Query)
 - **Package Manager:** pnpm
 
 ## 🚀 Getting Started
@@ -47,7 +47,7 @@ This project is a technical assessment demonstrating the implementation of a pro
 
 - Node.js 18+ installed
 - pnpm installed (`npm install -g pnpm`)
-- Amadeus API credentials (Client ID & Client Secret)
+- Duffel API access token
 
 ### Installation
 
@@ -55,7 +55,7 @@ This project is a technical assessment demonstrating the implementation of a pro
 
 ```bash
 git clone <repository-url>
-cd flight-search-engine
+cd flight-searcher
 ```
 
 2. Install dependencies
@@ -70,12 +70,13 @@ pnpm install
 cp .env.example .env.local
 ```
 
-Add your Amadeus API credentials to `.env.local`:
+Add your Duffel API access token to `.env.local`:
 
 ```
-AMADEUS_CLIENT_ID=your_client_id
-AMADEUS_CLIENT_SECRET=your_client_secret
+DUFFEL_ACCESS_TOKEN=your_duffel_access_token
 ```
+
+Get your access token from the [Duffel Dashboard](https://app.duffel.com/).
 
 4. Run the development server
 
@@ -87,12 +88,29 @@ pnpm dev
 
 ## 📁 Project Structure
 
-```
-flight-search-engine/
+```er/
 ├── app/                    # Next.js app directory
 │   ├── api/               # API routes
-│   ├── components/        # React components
-│   ├── lib/              # Utilities and helpers
+│   │   ├── flights/       # Flight search endpoints
+│   │   └── locations/     # Location search endpoints
+│   ├── results/           # Search results page
+│   ├── globals.css        # Global styles
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx           # Home page
+├── components/            # React components
+│   ├── ui/               # shadcn/ui components
+│   ├── date-picker.tsx   # Date selection component
+│   ├── flight-results.tsx # Flight results display
+│   ├── flight-search-form.tsx # Search form
+│   ├── location-input.tsx # Location autocomplete
+│   └── ...
+├── hooks/                 # Custom React hooks
+│   └── use-flight-search.ts # Flight search logic
+├── lib/                   # Utilities and helpers
+│   ├── duffel.ts         # Duffel API client
+│   ├── types/            # TypeScript type definitions
+│   └── utils.ts          # Utility functions
+├── providers/             # React context providers and helpers
 │   └── page.tsx          # Main page
 ├── public/               # Static assets
 └── ...config files
@@ -100,11 +118,23 @@ flight-search-engine/
 
 ## 🔑 API Integration
 
-This project uses the [Amadeus Self-Service API](https://developers.amadeus.com/) in test mode, which provides:
+Duffel API](https://duffel.com/) which provides:
 
-- Flight offers search
-- Airport and city search
-- Real-time pricing data
+- **Flight Offers Search:** Create offer requests and search for flights across multiple airlines
+- **Places API:** Search for airports and cities worldwide
+- **Real-time Pricing:** Up-to-date flight pricing and availability
+- **Comprehensive Flight Details:** Full itinerary information including segments, layovers, and cabin details
+- **Multiple Airlines:** Access to a wide range of airline content through a single API
+
+### Why Duffel?
+
+Duffel provides a modern, reliable flight booking API with:
+
+- Simple authentication using Bearer tokens
+- Comprehensive documentation
+- High availability and reliability
+- Rich flight content from multiple providers
+- Production-ready infrastructure
 - Comprehensive flight details
 
 ## 🎨 Design Philosophy

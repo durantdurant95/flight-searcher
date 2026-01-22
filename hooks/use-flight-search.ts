@@ -3,7 +3,7 @@
 import type {
   FlightOffersResponse,
   LocationSearchResponse,
-} from "@/lib/types/amadeus";
+} from "@/lib/types/duffel";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 

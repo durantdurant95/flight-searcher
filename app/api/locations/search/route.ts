@@ -1,5 +1,5 @@
-import { amadeusRequest } from "@/lib/amadeus";
-import type { LocationSearchResponse } from "@/lib/types/amadeus";
+import { duffelRequest } from "@/lib/duffel";
+import type { PlacesResponse } from "@/lib/types/duffel";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -14,24 +14,24 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const params = {
-      subType: "CITY,AIRPORT",
-      keyword,
-      "page[limit]": "10",
-    };
-
-    const data = await amadeusRequest<LocationSearchResponse>(
-      "/v1/reference-data/locations",
-      params,
+    // Search places using Duffel API
+    // Duffel uses 'name' query parameter to search for places by name
+    const data = await duffelRequest<PlacesResponse>(
+      `/places/suggestions?query=${encodeURIComponent(keyword)}`,
+      {
+        method: "GET",
+      },
     );
 
     return NextResponse.json(data);
   } catch (error) {
     console.error("Location search error:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "Failed to search locations";
+    console.error("Error details:", errorMessage);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error ? error.message : "Failed to search locations",
+        error: errorMessage,
       },
       { status: 500 },
     );

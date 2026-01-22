@@ -106,15 +106,15 @@ export function LocationInput({
                     type="button"
                     className="w-full p-3 text-left hover:bg-muted transition-colors"
                     onClick={() =>
-                      handleSelectLocation(location.name, location.iataCode)
+                      handleSelectLocation(location.name, location.iata_code)
                     }
                   >
                     <div className="font-medium">
-                      {location.name} ({location.iataCode})
+                      {location.name} ({location.iata_code})
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      {location.address.cityName},{" "}
-                      {location.address.countryName}
+                      {location.city_name || location.city?.name},{" "}
+                      {location.iata_country_code}
                     </div>
                   </button>
                 ))}

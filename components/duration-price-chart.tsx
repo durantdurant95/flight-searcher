@@ -96,12 +96,6 @@ export function DurationPriceChart() {
             unit={` ${currency}`}
             tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             stroke="var(--border)"
-            label={{
-              value: `Price (${currency})`,
-              angle: -90,
-              position: "insideLeft",
-              style: { fill: "var(--muted-foreground)", fontSize: 12 },
-            }}
           />
           <Tooltip
             cursor={{ strokeDasharray: "3 3" }}

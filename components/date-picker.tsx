@@ -58,42 +58,48 @@ export function DatePicker({
     : "Select date";
 
   return (
-    <div ref={wrapperRef} className="space-y-2 relative">
+    <div className="space-y-2">
       <Label htmlFor={id} className="text-sm font-medium">
         {label}
       </Label>
-      <Button
-        id={id}
-        type="button"
-        variant="outline"
-        className="h-12 w-full justify-start text-left font-normal"
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-        disabled={disabled}
-      >
-        <HugeiconsIcon
-          icon={Calendar03Icon}
-          strokeWidth={2}
-          className="mr-2 h-5 w-5 text-muted-foreground"
-        />
-        <span
-          className={selectedDate ? "text-foreground" : "text-muted-foreground"}
+      <div ref={wrapperRef} className="relative">
+        <Button
+          id={id}
+          type="button"
+          variant="outline"
+          className="h-12 w-full justify-start text-left font-normal"
+          onClick={() => !disabled && setIsOpen(!isOpen)}
+          disabled={disabled}
         >
-          {displayValue}
-        </span>
-      </Button>
+          <HugeiconsIcon
+            icon={Calendar03Icon}
+            strokeWidth={2}
+            className="mr-2 h-5 w-5 text-muted-foreground"
+          />
+          <span
+            className={
+              selectedDate ? "text-foreground" : "text-muted-foreground"
+            }
+          >
+            {displayValue}
+          </span>
+        </Button>
 
-      {isOpen && (
-        <Calendar
-          mode="single"
-          selected={selectedDate}
-          onSelect={handleSelect}
-          disabled={(date) => {
-            if (minDate && date < minDate) return true;
-            return false;
-          }}
-          className=" z-1000 rounded-xl  border"
-        />
-      )}
+        {isOpen && (
+          <div className="absolute top-full mt-2 z-50 bg-popover rounded-xl border shadow-lg">
+            <Calendar
+              mode="single"
+              selected={selectedDate}
+              onSelect={handleSelect}
+              disabled={(date) => {
+                if (minDate && date < minDate) return true;
+                return false;
+              }}
+              className="rounded-xl"
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

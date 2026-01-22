@@ -22,6 +22,26 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Validate date format (YYYY-MM-DD)
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(departureDate)) {
+      return NextResponse.json(
+        { error: "Invalid departure date format. Expected YYYY-MM-DD" },
+        { status: 400 },
+      );
+    }
+
+    // Validate departure date is in the future
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const departureDateObj = new Date(departureDate);
+    if (departureDateObj < today) {
+      return NextResponse.json(
+        { error: "Departure date must be in the future" },
+        { status: 400 },
+      );
+    }
+
     // Build API parameters
     const params: Record<string, string> = {
       originLocationCode,
@@ -55,6 +75,8 @@ export async function GET(request: NextRequest) {
     const max = searchParams.get("max") || "50";
     params.max = max;
 
+    console.log("Requesting flights with params:", params);
+
     // Make request to Amadeus API
     const data = await amadeusRequest<FlightOffersResponse>(
       "/v2/shopping/flight-offers",
@@ -64,10 +86,31 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(data);
   } catch (error) {
     console.error("Flight search error:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "Failed to search flights";
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    console.error("Error details:", { errorMessage, errorStack });
+
+    // Check if it's an Amadeus API error 141 (System Error)
+    if (
+      errorMessage.includes('code":141') ||
+      errorMessage.includes("SYSTEM ERROR")
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "The Amadeus test API is currently experiencing issues. Error code 141 typically indicates a temporary system error on their end. Please try again later or try different dates/routes.",
+          amadeusError: errorMessage,
+        },
+        { status: 503 },
+      );
+    }
+
     return NextResponse.json(
       {
-        error:
-          error instanceof Error ? error.message : "Failed to search flights",
+        error: errorMessage,
+        details:
+          process.env.NODE_ENV === "development" ? errorStack : undefined,
       },
       { status: 500 },
     );

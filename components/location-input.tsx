@@ -85,7 +85,7 @@ export function LocationInput({
 
         {/* Results Dropdown */}
         {showResults && query.length >= 2 && (
-          <Card className="absolute top-full mt-2 w-full shadow-lg z-50 max-h-64 overflow-y-auto">
+          <Card className="absolute top-full mt-2 w-full shadow-lg z-100 max-h-64 overflow-y-auto">
             {isLoading ? (
               <div className="py-2 space-y-1">
                 {[1, 2, 3].map((i) => (

@@ -83,6 +83,12 @@ export async function amadeusRequest<T>(
 
   if (!response.ok) {
     const error = await response.text();
+    console.error("Amadeus API error details:", {
+      status: response.status,
+      statusText: response.statusText,
+      error,
+      url: url.toString(),
+    });
     throw new Error(`Amadeus API error: ${response.status} - ${error}`);
   }
 

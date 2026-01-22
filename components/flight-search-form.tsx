@@ -96,7 +96,7 @@ export function FlightSearchForm() {
   };
 
   return (
-    <Card className="mx-auto p-6 shadow-xl">
+    <Card className="mx-auto p-6 shadow-xl overflow-visible">
       <form onSubmit={handleSubmit}>
         {/* Trip Type Selector */}
         <div className="flex gap-2 mb-6">
@@ -220,7 +220,7 @@ export function FlightSearchForm() {
                     setFormData((prev) => ({ ...prev, travelClass: value }))
                   }
                 >
-                  <SelectTrigger className="h-12">
+                  <SelectTrigger className="h-10">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

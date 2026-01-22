@@ -5,7 +5,6 @@ import { FlightCharts } from "@/components/flight-charts";
 import { FlightResults } from "@/components/flight-results";
 import { FlightSearchForm } from "@/components/flight-search-form";
 import { Header } from "@/components/header";
-import { PopularRoutes } from "@/components/popular-routes";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -25,8 +24,8 @@ function HomeContent() {
               Find Your Perfect Flight
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Search hundreds of airlines for the best prices. Compare, filter,
-              and book with confidence.
+              Search hundreds of airlines for the best prices. Compare and
+              filter with ease.
             </p>
           </div>
         )}
@@ -43,12 +42,7 @@ function HomeContent() {
       )}
 
       {/* Features and Popular Routes - Only show when no search */}
-      {!hasSearchParams && (
-        <>
-          <Features />
-          <PopularRoutes />
-        </>
-      )}
+      {!hasSearchParams && <Features />}
     </div>
   );
 }
